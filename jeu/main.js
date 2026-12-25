@@ -52,7 +52,7 @@ const LOADS = ['terrain.png', 'noise.png', 'waves.webp', ...['grass', 'forest', 
 const wait = () => new Promise(r => setTimeout(r, 30));
 async function load() {
   let done = 0; const tot = LOADS.length + 1 + 5, bump = m => { done++; $('load').firstElementChild.style.width = done / tot * 100 + '%'; if (m) $('lmsg').textContent = m; }, img = {};
-  const geoP = new GLTFLoader().loadAsync('assets/props.glb').then(g => { bump(); const o = {}; g.scene.traverse(m => { if (m.isMesh) o[m.name] = m.geometry; }); return o; });
+  const geoP = import('./assets/props.js').then(m => new GLTFLoader().parseAsync(Uint8Array.from(atob(m.default), c => c.charCodeAt(0)).buffer, '')).then(g => { bump(); const o = {}; g.scene.traverse(m => { if (m.isMesh) o[m.name] = m.geometry; }); return o; });
   await Promise.all(LOADS.map(f => new Promise((ok, no) => { const i = new Image(); i.onload = () => { img[f.split('.')[0]] = i; bump(); ok(); }; i.onerror = () => no(new Error('Fichier introuvable : ' + f)); i.src = 'assets/' + f; })));
   const geo = await geoP; const mk = (n, srgb, rep = true) => { const t = new T.Texture(img[n]); t.wrapS = t.wrapT = rep ? T.RepeatWrapping : T.ClampToEdgeWrapping; if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; return t; };
   for (const n of ['planks', 'bark_oak', 'bark_pine', 'bark_birch', 'leaf_oak', 'leaf_ash', 'leaf_aspen', 'leaf_pine', 'rock_c']) tex[n] = mk(n, true); for (const n of ['planks_n', 'bark_oak_n', 'bark_pine_n', 'bark_birch_n', 'rock_n']) tex[n] = mk(n);
