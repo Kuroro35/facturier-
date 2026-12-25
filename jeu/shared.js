@@ -1,6 +1,8 @@
 // Données du terrain et morceaux de shaders communs à tout le paysage.
 import * as T from 'three';
 export const SIZE = 4096, N = 2048, LAKE = {x: -330, z: 230, y: 40.27, r: 260};
+// Les quatre villages : le terrain y est aplani et la place centrale est en terre battue
+export const VILLAGES = [{id: 'port', name: 'Port-Braise', x: 66, z: 936}, {id: 'clairval', name: 'Clairval', x: 6, z: 532}, {id: 'aubelle', name: 'Aubelle', x: 1612, z: 200}, {id: 'rochebrune', name: 'Rochebrune', x: -1530, z: 372}];
 export const H = new Float32Array(N * N), NORM = new Uint8Array(N * N * 4);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 export const ss = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
@@ -25,6 +27,8 @@ export function buildTerrain(img) {
   // sur-échantillonnage x2 (Catmull-Rom)
   for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) { const r = j * M; H[j * 2 * N + i * 2] = h[r + i]; H[j * 2 * N + i * 2 + 1] = (9 * (h[r + i] + h[r + at(i + 1)]) - h[r + at(i - 1)] - h[r + at(i + 2)]) / 16; }
   for (let j = 0; j < M; j++) { const a = at(j - 1) * 2 * N, b = j * 2 * N, d = at(j + 1) * 2 * N, e = at(j + 2) * 2 * N, o = b + N; for (let i = 0; i < N; i++) H[o + i] = (9 * (H[b + i] + H[d + i]) - H[a + i] - H[e + i]) / 16; }
+  const dirt = new Uint8Array(M * M); for (const v of VILLAGES) { const h0 = v.y = H[Math.round((v.z / SIZE + .5) * N) * N + Math.round((v.x / SIZE + .5) * N)], ci = (v.x / SIZE + .5) * N, cj = (v.z / SIZE + .5) * N; for (let j = -36; j <= 36; j++) for (let i = -36; i <= 36; i++) { const a = Math.round(ci) + i, b = Math.round(cj) + j, d = Math.hypot(a - ci, b - cj) * 2, w = ss(66, 34, d), k = b * N + a; H[k] += (h0 - H[k]) * w; const m = (b >> 1) * M + (a >> 1), r = d + (vnoise(a * .21, b * .21) - .5) * 9; h[m] += (h0 - h[m]) * w * .5; dirt[m] = Math.max(dirt[m], 255 * ss(17, 10, r)); if (d < 40) dirt[m] = Math.max(dirt[m], 1); } }
+  for (let i = 0; i < M * M; i++) if (dirt[i]) px[i * 4 + 2] = Math.min(px[i * 4 + 2], 128 - dirt[i] * .42);
   // occlusion large : on compare chaque point à la moyenne de ses alentours
   const bl = Float32Array.from(h), t = new Float32Array(M * M), R = 7;
   for (const [s, o] of [[1, M], [M, 1]]) { t.set(bl); for (let l = 0; l < M; l++) { let sum = 0; for (let i = -R; i <= R; i++) sum += t[l * o + at(i) * s]; for (let i = 0; i < M; i++) { bl[l * o + i * s] = sum / (2 * R + 1); sum += t[l * o + at(i + R + 1) * s] - t[l * o + at(i - R) * s]; } } }
@@ -46,11 +50,12 @@ export function buildTerrain(img) {
 export const U = {
   uHeight: {value: null}, uNorm: {value: null}, uShade: {value: null}, uSky: {value: null}, uEnv: {value: null}, uNoise: {value: null}, uWaves: {value: null},
   uTime: {value: 0}, uCam: {value: new T.Vector3()}, uSunDir: {value: new T.Vector3(0, 1, 0)}, uLightDir: {value: new T.Vector3(0, 1, 0)}, uSunCol: {value: new T.Color()}, uAmb: {value: new T.Color()},
-  uFog: {value: new T.Vector2(.0002, .00008)}, uCloud: {value: .45}, uWind: {value: new T.Vector2()}, uNight: {value: 0}, uAurora: {value: 0}, uNear: {value: 90}
+  uFog: {value: new T.Vector2(.0002, .00008)}, uCloud: {value: .45}, uWind: {value: new T.Vector2()}, uNight: {value: 0}, uAurora: {value: 0}, uNear: {value: 90}, uClear: {value: new T.Vector3(0, 0, 0)}
 };
 export const COMMON = /* glsl */`
 uniform highp sampler2D uHeight; uniform sampler2D uNorm, uShade, uSky, uEnv, uNoise;
-uniform float uTime, uCloud, uNight, uNear; uniform vec3 uCam, uSunDir, uLightDir, uSunCol, uAmb; uniform vec2 uFog, uWind;
+uniform float uTime, uCloud, uNight, uNear; uniform vec3 uCam, uSunDir, uLightDir, uSunCol, uAmb; uniform vec2 uFog, uWind; uniform vec3 uClear;
+float clr(vec2 p){ return uClear.z<.1?1.:smoothstep(uClear.z*.72,uClear.z,length(p-uClear.xy)+textureLod(uNoise,p/9.,0.).g*1.5); }
 float hAt(vec2 p){ vec2 q=clamp((p/4096.+.5)*2048.,0.,2046.99); ivec2 i=ivec2(q); vec2 f=q-vec2(i);
   return mix(mix(texelFetch(uHeight,i,0).r,texelFetch(uHeight,i+ivec2(1,0),0).r,f.x),mix(texelFetch(uHeight,i+ivec2(0,1),0).r,texelFetch(uHeight,i+ivec2(1,1),0).r,f.x),f.y); }
 vec4 land(vec2 p){ vec4 t=texture(uNorm,p/4096.+.5+.5/2048.); t.z=max(0.,t.z*2.-1.); return t; }
@@ -70,7 +75,7 @@ float dith(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715
 let pid = 0;
 // Ajoute à un matériau standard : ombres lointaines, nuages, brume atmosphérique, et au besoin du code propre
 export function patch(m, o = {}) {
-  const key = 'p' + pid++; m.customProgramCacheKey = () => key;
+  const key = o.key || 'p' + pid++; m.customProgramCacheKey = () => key;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U, o.u || {});
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;\n' + COMMON + (o.vh || ''))

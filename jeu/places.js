@@ -1,7 +1,8 @@
 // Lieux de l'île : feux, cabane, phare, tour, cercle de pierres, ruines, ponton. Plus les oiseaux et les lucioles.
 import * as T from 'three';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
-import {U, COMMON, patch, hAt, hash} from './shared.js';
+import {U, COMMON, patch, hAt, hash, VILLAGES} from './shared.js';
+import {buildVillage} from './village.js';
 import {rockMat} from './plants.js';
 
 export const SITES = [
@@ -9,7 +10,8 @@ export const SITES = [
   {id: 'lac', name: 'Le feu du lac', x: -60, z: 336, clear: 16, fire: 1}, {id: 'sud', name: 'Le feu des dunes', x: -632, z: 1160, clear: 16, fire: 1},
   {id: 'ouest', name: 'Le feu du ponant', x: -1700, z: 264, clear: 16, fire: 1}, {id: 'est', name: 'Le feu du levant', x: 1600, z: 332, clear: 16, fire: 1},
   {id: 'massif', name: 'Le feu du plateau', x: 972, z: 548, clear: 16, fire: 1}, {id: 'nord', name: 'Le phare du nord', x: 120, z: -1524, clear: 20, fire: 1}, {id: 'cime', name: 'Le feu de la cime', x: -520, z: -624, clear: 16, fire: 1},
-  {id: 'cabane', name: 'La cabane du lac', x: -332, z: 420, clear: 20}, {id: 'tour', name: 'La tour de guet', x: 1212, z: -672, clear: 20}, {id: 'cercle', name: 'Le cercle des anciens', x: -700, z: 620, clear: 32}, {id: 'ruine', name: "L'abbaye perdue", x: 380, z: -572, clear: 30}];
+  {id: 'cabane', name: 'La cabane du lac', x: -332, z: 420, clear: 20}, {id: 'tour', name: 'La tour de guet', x: 1212, z: -672, clear: 20}, {id: 'cercle', name: 'Le cercle des anciens', x: -700, z: 620, clear: 32}, {id: 'ruine', name: "L'abbaye perdue", x: 380, z: -572, clear: 30},
+  ...VILLAGES.map(v => ({...v, clear: 44, village: 1}))];
 
 const place = (g, x, y, z, rx = 0, ry = 0, rz = 0) => { g.applyMatrix4(new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new T.Vector3(1, 1, 1))); return g; };
 // boîte dont la texture garde une échelle constante (m)
@@ -70,6 +72,9 @@ export function makePlaces(scene, geo, tex) {
     // barque
     const b = new T.SphereGeometry(1, 20, 10, 0, 6.283, Math.PI / 2, Math.PI / 2); b.scale(.85, .75, 2.3); const u = b.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 4, u.getY(i) * 2); const bm = new T.Mesh(b, wood.clone()); patch(bm.material); bm.material.side = T.DoubleSide; bm.position.set(x + 2.6, .42, z0 + 19); bm.castShadow = true; scene.add(bm); S.boat = bm; const ben = new T.Mesh(box(1.5, .06, .35), wood); ben.position.set(0, -.12, .2); bm.add(ben); }
 
+  // --- villages
+  const lamps = VILLAGES.flatMap((v, i) => buildVillage({v, i, y: S[v.id].y, scene, add, place, box, cyl, stoneAt, wood, log, stone, rock, glow, iron, tex, solids, boxes}));
+
   // --- oiseaux de mer
   const NB = 30, bg = new T.InstancedBufferGeometry(); bg.setAttribute('position', new T.Float32BufferAttribute([0, 0, .32, 0, 0, -.3, -.55, 0, .02, -1.3, 0, -.22, 0, 0, .32, .55, 0, .02, 0, 0, -.3, 1.3, 0, -.22, 0, .06, .5, .09, 0, 0, -.09, 0, 0, 0, 0, -.55], 3)); bg.setIndex([0, 2, 1, 2, 3, 1, 4, 6, 5, 5, 6, 7, 8, 9, 10, 10, 9, 11]); bg.setAttribute('aI', new T.InstancedBufferAttribute(new Float32Array(NB).map((_, i) => i), 1)); bg.instanceCount = NB;
   const birds = new T.Mesh(bg, new T.ShaderMaterial({side: T.DoubleSide, uniforms: {...U, uO: {value: new T.Vector3(0, 60, 900)}}, vertexShader: `attribute float aI; uniform vec3 uO; varying vec3 vP; varying float vX; ${COMMON} void main(){ float s=fract(sin(aI*12.9)*4375.5),q=fract(sin(aI*78.2)*1375.5); float R=25.+s*90.,w=(9.+q*3.)/R,a=uTime*w+aI*2.4; vec3 c=uO+vec3(cos(a)*R+q*60.,s*38.+sin(uTime*.3+aI)*5.,sin(a)*R-s*70.); vec2 f=vec2(-sin(a),cos(a)); float fl=sin(uTime*(7.+s*3.)+aI*5.)*smoothstep(-.2,.6,sin(uTime*.5+aI*1.7)); vec3 p=position; float ax=abs(p.x); p.y+=ax*fl*.55-max(0.,ax-.55)*fl*.25+ax*.12; vX=ax; vec3 r=vec3(f.y,0,-f.x); p=c+r*p.x+vec3(0,p.y+p.x*-.35*0.,0)+vec3(f.x,0,f.y)*p.z; vP=p; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,
@@ -77,9 +82,9 @@ export function makePlaces(scene, geo, tex) {
   // --- lucioles
   const fl = new T.BufferGeometry(), NF = 90; fl.setAttribute('position', new T.Float32BufferAttribute(Array.from({length: NF * 3}, Math.random), 3)); const flies = new T.Points(fl, new T.ShaderMaterial({transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: U, vertexShader: `varying float vA; ${COMMON} void main(){ vec3 r=position; vec2 p=r.xy*60.+vec2(sin(uTime*.3+r.z*40.),cos(uTime*.24+r.x*50.))*2.; p+=floor((uCam.xz-p)/60.+.5)*60.; float h=hAt(p); vec3 w=vec3(p.x,h+.4+r.z*2.2+sin(uTime*.7+r.x*30.)*.4,p.y); vA=pow(max(0.,sin(uTime*(.6+r.z)+r.y*60.)),3.)*uNight*step(4.,h)*step(h,250.); vec4 v=viewMatrix*vec4(w,1.); gl_Position=projectionMatrix*v; gl_PointSize=clamp(70./-v.z,1.5,16.); }`, fragmentShader: 'varying float vA;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vec3(.9,1.1,.25)*pow(max(0.,1.-r),2.)*vA*.9,1.);}'})); flies.frustumCulled = false; flies.renderOrder = 24; scene.add(flies);
 
-  return {solids, boxes, decks, fires, S, update(t, x, z) {
+  return {solids, boxes, decks, fires, S, extra: null, update(t, x, z) {
     beam.rotation.y = t * .5; lamp.visible = true; glow.color.setRGB(1.6, .75, .28).multiplyScalar(.12 + U.uNight.value * .5); lamp.material.color.setRGB(1, .85, .6).multiplyScalar(.25 + U.uNight.value * 3); S.boat.position.y = .42 + Math.sin(t * 1.2) * .06; S.boat.rotation.set(Math.sin(t * .9) * .03, .06, Math.sin(t * 1.1) * .06);
-    const L = fires.filter(f => f.lit).map(f => [Math.hypot(f.x - x, f.z - z), f]); const cb = [Math.hypot(S.cabane.x - x, S.cabane.z + 4 - z), {x: S.cabane.x, y: S.cabane.y + .6, z: S.cabane.z + 4.6, w: .25 * U.uNight.value}]; if (U.uNight.value > .1) L.push(cb); L.sort((a, b) => a[0] - b[0]);
+    const L = fires.filter(f => f.lit).map(f => [Math.hypot(f.x - x, f.z - z), f]); const cb = [Math.hypot(S.cabane.x - x, S.cabane.z + 4 - z), {x: S.cabane.x, y: S.cabane.y + .6, z: S.cabane.z + 4.6, w: .25 * U.uNight.value}]; if (U.uNight.value > .1) { L.push(cb); for (const p of lamps) L.push([Math.hypot(p.x - x, p.z - z), p]); if (this.extra) L.push([0, this.extra]); } L.sort((a, b) => a[0] - b[0]);
     lights.forEach((l, i) => { const f = L[i]; l.intensity = f && f[0] < 160 ? 46 * (f[1].w ?? (.3 + .7 * U.uNight.value)) * (1 + .13 * Math.sin(t * 13 + i) + .1 * Math.sin(t * 23.7)) : 0; if (f) l.position.set(f[1].x, f[1].y + 1.7, f[1].z); });
     const o = birds.material.uniforms.uO.value; if (Math.hypot(o.x - x, o.z - z) > 320) o.set(x + 60, Math.max(hAt(x, z), 0) + 35, z + 60);
   }};

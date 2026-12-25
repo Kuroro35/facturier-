@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Les sept feux</title>
-<meta name="claude:search" content="Les sept feux is a realistic first-person open-world exploration game in French, played in the browser. The player walks, runs, swims and paraglides across a four-kilometre wild island with mountains, forests, a lake and beaches, and lights seven signal fires. It has a physical sky, volumetric clouds, a day and night cycle, a map with fast travel, and touch and keyboard controls. Similar to nature walking simulators and 3D adventure games.">
+<meta name="claude:search" content="Les sept feux is a realistic first-person open-world creature-collecting adventure game in French, played in the browser on phones and computers. The player explores a four-kilometre wild island, meets villagers with quests, captures 160 original creatures of 14 elemental types with an aimed magic staff, trains and evolves a team in turn-based battles, defeats seven guardians and lights seven signal fires. It has villages, a bestiary, a day and night cycle, a map with fast travel, paragliding, and touch and keyboard controls. Similar to monster-taming RPGs and 3D exploration games.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@500;700&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -17,22 +17,40 @@
   <div id="compass"><canvas id="cv"></canvas></div>
   <div id="count"></div>
   <div id="dot"></div>
-  <div id="prompt" hidden></div>
+  <button id="prompt" hidden></button>
+  <div id="tag" hidden></div>
   <div id="fly" hidden></div>
   <div id="toast" role="status"></div>
   <div id="tips"></div>
   <button id="bmap" class="ico" aria-label="Carte"><svg viewBox="0 0 24 24"><path d="M9 4 3 6.5v13L9 17l6 3 6-2.5v-13L15 7zM9 4v13M15 7v13"/></svg></button>
+  <button id="bbook" class="ico" aria-label="Carnet : équipe, bestiaire, sac, quêtes"><svg viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg></button>
   <button id="bmenu" class="ico" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <div id="touch" hidden>
     <div id="stick"><i></i></div>
     <button id="tjump" aria-label="Sauter, puis ouvrir ou fermer la voile en l'air"><svg viewBox="0 0 24 24"><path d="M3 11C5 5 19 5 21 11c-3-1.5-6-1.5-9 0-3-1.5-6-1.5-9 0zM4 11l7 8M20 11l-7 8"/></svg></button>
-    <button id="tact" aria-label="Allumer" hidden><svg viewBox="0 0 24 24"><path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2.5-7 1.5 1 2 2 2 3C12 8 12.5 5.5 12 3z"/></svg></button>
+    <button id="tact" aria-label="Agir" hidden><svg viewBox="0 0 24 24"><path class="feu" d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2.5-7 1.5 1 2 2 2 3C12 8 12.5 5.5 12 3z"/><path class="mot" d="M4 5h16v11h-9l-5 4v-4H4z"/><path class="duel" d="M5 4l11 11M19 4L8 15M13.500 17.500l4-4M6.500 13.500l4 4M17 16l3 3M7 16l-3 3"/></svg></button>
+    <button id="taim" aria-label="Viser avec le bâton" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.500"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button>
   </div>
 </div>
 
+<div id="fight" hidden>
+  <div id="foe" class="card" hidden></div>
+  <div id="fbot"><div id="own" class="card" hidden></div><div class="fr"><div id="log" role="status"></div><div id="acts" hidden></div></div></div>
+</div>
+
+<div id="aim" hidden>
+  <div id="ret"><i></i><b></b></div>
+  <p id="aimtip"></p>
+  <div id="gems"></div>
+  <button id="aimx">Renoncer</button>
+  <button id="shoot">Lancer</button>
+</div>
+
+<div id="dlg" hidden><h3 id="dname"></h3><p id="dtext"></p><div id="dch"></div></div>
+
 <main id="title" class="screen">
   <h1>Les sept feux</h1>
-  <p id="lead">Une île sauvage de quatre kilomètres. Sept foyers éteints. Marche, nage, vole, et rallume-les tous.</p>
+  <p id="lead">Une île sauvage de quatre kilomètres. Cent soixante bêtes à apprivoiser, sept gardiens à vaincre, sept feux à rallumer.</p>
   <div id="load"><i></i></div>
   <p id="lmsg">Chargement du paysage…</p>
   <div class="row" id="start" hidden><button id="go" class="main">Explorer</button><button id="fresh" hidden>Nouvelle partie</button></div>
@@ -44,6 +62,11 @@
   <button id="mclose">Fermer la carte</button>
 </section>
 
+<section id="book" class="dim" hidden>
+  <header><div id="tabs" role="tablist"><button data-t="team">Équipe</button><button data-t="dex">Bestiaire</button><button data-t="bag">Sac</button><button data-t="quest">Quêtes</button></div><button id="bkclose" aria-label="Fermer le carnet"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div id="page"></div>
+</section>
+
 <section id="menu" class="screen dim" hidden>
   <h2>Pause</h2>
   <div class="row"><button id="resume" class="main">Reprendre</button></div>
@@ -51,7 +74,7 @@
   <div class="set"><b>Graphismes</b><div class="row" id="quals"><button data-q="0">Légers</button><button data-q="1">Beaux</button><button data-q="2">Superbes</button></div></div>
   <div class="set"><label for="sens"><b>Sensibilité du regard</b></label><input id="sens" type="range" min="0.3" max="2.5" step="0.1" value="1"></div>
   <div class="row"><button id="snd"></button><button id="photo">Mode photo</button></div>
-  <dl id="keys"><div><dt>ZQSD ou WASD</dt><dd>marcher</dd></div><div><dt>Maj</dt><dd>courir</dd></div><div><dt>Espace</dt><dd>sauter, puis voler</dd></div><div><dt>E</dt><dd>allumer</dd></div><div><dt>M</dt><dd>carte</dd></div><div><dt>H</dt><dd>photo</dd></div></dl>
+  <dl id="keys"><div><dt>ZQSD ou WASD</dt><dd>marcher</dd></div><div><dt>Maj</dt><dd>courir</dd></div><div><dt>Espace</dt><dd>sauter, puis voler</dd></div><div><dt>E</dt><dd>parler, affronter, allumer</dd></div><div><dt>F</dt><dd>viser au bâton</dd></div><div><dt>B</dt><dd>carnet</dd></div><div><dt>M</dt><dd>carte</dd></div><div><dt>H</dt><dd>photo</dd></div></dl>
 </section>
 
 <section id="end" class="screen dim" hidden><h2>Les sept feux brûlent</h2><p>Lève les yeux à la nuit tombée : le ciel de l'île te répond. Tu peux continuer à explorer aussi longtemps que tu veux.</p><p id="estat"></p><button id="eclose" class="main">Rester sur l'île</button></section>

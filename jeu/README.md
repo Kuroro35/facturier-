@@ -16,3 +16,16 @@ Jeu d'exploration en monde ouvert, à la première personne. L'île fait environ
 La partie est sauvegardée dans le navigateur. Le menu pause règle l'heure, la qualité graphique et la sensibilité.
 
 Fichiers : `shared.js` (relief et shaders communs), `sky.js`, `terrain.js` (sol et eau), `plants.js`, `places.js`, `audio.js`, `main.js` (joueur, carte, rendu). Voir aussi `CREDITS.md`.
+
+## Les bêtes, les villages et les combats
+
+- `bestiaire.js` : 14 types et leurs affinités, attaques, 160 espèces originales (une ligne par famille dans `RAW`).
+- `regles.js` : règles du combat, expérience, évolution, chances de capture (sans affichage).
+- `corps.js` : modèles 3D des bêtes et des habitants, sculptés dans le code, animés et mis en portrait.
+- `combat.js` : duel au tour par tour, caméra, visée au bâton et capture.
+- `faune.js` : apparition des bêtes selon le lieu, le niveau et l'heure.
+- `habitants.js` : personnages, quêtes, objets, bêtes de légende (données et textes).
+- `village.js` : maisons, puits, étals. Les positions des villages sont dans `shared.js` (`VILLAGES`).
+- `aventure.js`, `carnet.js`, `etat.js`, `effets.js` : lien avec le monde, menus, sauvegarde et dialogues, particules et bâton.
+
+Commandes ajoutées : `E` parler ou affronter, `F` viser, `B` carnet. Au doigt, tout passe par les boutons à l'écran.
