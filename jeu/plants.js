@@ -13,7 +13,7 @@ function blades(scene, count, size, inner, w, h, seg) {
   const mat = patch(new T.MeshStandardMaterial({roughness: .75, side: T.DoubleSide, envMapIntensity: .9}), {
     vh: 'attribute vec4 aO; varying vec3 vG; varying float vT; vec3 gN_;',
     vn: `vec2 gp_=aO.xy*${size.toFixed(1)}; gp_+=floor((uCam.xz-gp_)/${size.toFixed(1)}+.5)*${size.toFixed(1)}; vec4 gld_=land(gp_); gN_=landN(gld_); float gy_=hAt(gp_); float gd_=length(gp_-uCam.xz);
-      float gr_=textureLod(uNoise,gp_/23.,0.).g,gb_=textureLod(uNoise,gp_/90.,0.).r; float gw_=mix(.22,1.,clr(gp_))*grassW(gN_,gy_,gld_.z,gp_)*(1.-smoothstep(.05,.45,trail(gp_)+(aO.z-.5)*.25))*(1.-.8*smoothstep(.25,.7,gld_.z)*smoothstep(.35,.6,gr_))*(1.-.75*smoothstep(.62,.78,gb_)); if(length(gp_-vec2(${LAKE.x}.,${LAKE.z}.))<215.)gw_*=smoothstep(.3,1.6,gy_-${LAKE.y.toFixed(2)});
+      float gr_=textureLod(uNoise,gp_/23.,0.).g,gb_=textureLod(uNoise,gp_/90.,0.).r; float gw_=mix(.22,1.,clr(gp_))*grassW(gN_,gy_,gld_.z,gp_)*(1.-smoothstep(.05,.45,trail(gp_)+(aO.z-.5)*.25))*(1.-.45*smoothstep(.25,.7,gld_.z)*smoothstep(.35,.6,gr_))*(1.-.25*smoothstep(.66,.82,gb_)); if(length(gp_-vec2(${LAKE.x}.,${LAKE.z}.))<215.)gw_*=smoothstep(.3,1.6,gy_-${LAKE.y.toFixed(2)});
       gw_*=step(aO.z,gw_*1.3)*smoothstep(${(size * .5).toFixed(1)},${(size * .36).toFixed(1)},gd_)*smoothstep(${(inner * .8).toFixed(1)},${(inner + .01).toFixed(2)},gd_+.01);
       float ga_=aO.w*6.2832+aO.z*3.; vec2 gdir_=vec2(cos(ga_),sin(ga_)); objectNormal=normalize(gN_*2.2+vec3(-gdir_.y,.0,gdir_.x)*.4);`,
     v: `{ float t=position.y,hh=${h.toFixed(2)}*(.45+.75*aO.w)*(.45+1.1*gr_)*gw_; float wn=textureLod(uNoise,(gp_-uTime*vec2(5.5,3.2))/85.,0.).g-.42; float fl=sin(uTime*(3.+2.*aO.z)+aO.w*20.+gp_.x)*.05;
@@ -22,7 +22,7 @@ function blades(scene, count, size, inner, w, h, seg) {
       vT=t; vG=grassTint(gp_)*mix(vec3(.85,1.,.8),vec3(1.25,1.12,.9),aO.z*.8); }`,
     fh: 'varying vec3 vG; varying float vT;',
     n: 'normal=normalize(vNormal);',
-    f: 'diffuseColor.rgb=mix(vec3(.052,.066,.020),vec3(.150,.180,.062),vT)*vG;',
+    f: 'diffuseColor.rgb=mix(vec3(.066,.094,.030),vec3(.178,.218,.070),vT*vT*.6+vT*.4)*vG;',
     l: `{ vec3 V=normalize(vW-uCam); float tr=pow(max(dot(V,uLightDir),0.),3.)*.55+.16; float s=sh_*vT; reflectedLight.directDiffuse+=uSunCol*s*tr*diffuseColor.rgb*vec3(1.1,1.2,.5)*
       #if NUM_DIR_LIGHT_SHADOWS > 0
       mix(.06,1.,min(1.,dot(reflectedLight.directDiffuse,vec3(20.)))); 
@@ -124,4 +124,4 @@ export function makePlants(scene, geo, tex, q, sites) {
     }
   };
 }
-let rmat; export function rockMat(tex) { return rmat ||= patch(new T.MeshStandardMaterial({map: tex.rock_c, normalMap: tex.rock_n, roughness: .95}), {f: 'diffuseColor.rgb=diffuseColor.rgb*2.6*(.62+.8*textureLod(uNoise,vW.xz*.31+vW.y*.17,0.).b*textureLod(uNoise,vW.zy*.9+vW.x*.4,0.).g*1.6)*mix(vec3(1.),vec3(1.,.97,.92)*.8,.5); { float s=smoothstep(330.,400.,vW.y); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.85,.92),s*.5); if(vW.y<1.2)diffuseColor.rgb*=.5; }'}); }
+let rmat; export function rockMat(tex) { return rmat ||= patch(new T.MeshStandardMaterial({map: tex.rock_c, normalMap: tex.rock_n, roughness: .95}), {f: 'diffuseColor.rgb=mix(diffuseColor.rgb*2.6,mix(vec3(.16,.16,.18),vec3(.40,.38,.34),smoothstep(.36,.64,textureLod(uNoise,vec2(vW.x+vW.z,vW.y*1.8)*.05,0.).g)),.5)*(.62+.8*textureLod(uNoise,vW.xz*.31+vW.y*.17,0.).b*textureLod(uNoise,vW.zy*.9+vW.x*.4,0.).g*1.6)*mix(vec3(1.),vec3(1.,.97,.92)*.8,.5); { float s=smoothstep(330.,400.,vW.y); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.85,.92),s*.5); if(vW.y<1.2)diffuseColor.rgb*=.5; }'}); }

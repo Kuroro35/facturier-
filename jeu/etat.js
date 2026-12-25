@@ -3,7 +3,9 @@ import {SPECIES, TYPES, movesOf, stats} from './bestiaire.js';
 export const $ = id => document.getElementById(id);
 const base = () => ({team: [], box: [], seen: new Set(), got: new Set(), bag: {eclat: 0, vif: 0, astral: 0, baume: 0, grand: 0, plume: 0}, money: 0, q: {}, beat: new Set(), leg: new Set(), cnt: {}, home: 'port', regen: 0});
 export const A = base();
-export function loadA(d) { Object.assign(A, base()); if (!d) return; for (const k of ['money', 'q', 'cnt', 'home']) if (d[k] !== undefined) A[k] = d[k]; Object.assign(A.bag, d.bag); for (const k of ['seen', 'got', 'beat', 'leg']) A[k] = new Set(d[k] || []); const ok = b => { const s = SPECIES[b?.id]; if (!s || !(b.lv > 0)) return false; const n = movesOf(s, b.lv).length; if (!Array.isArray(b.pp) || b.pp.length !== n) b.pp = movesOf(s, b.lv).map(m => m.pp); b.pv = Math.min(b.pv, stats(b).pv); return true; }; A.team = (d.team || []).filter(ok).slice(0, 6); A.box = (d.box || []).filter(ok); }
+// anciens noms des légendes dans les sauvegardes
+const LEG0 = {'Aubelion': 'Horakhty', 'Océanthe': 'Léviathan', 'Fulgurâne': 'Sleipnir', 'Zénithal': 'Tiamat'};
+export function loadA(d) { Object.assign(A, base()); if (!d) return; for (const k of ['money', 'q', 'cnt', 'home']) if (d[k] !== undefined) A[k] = d[k]; Object.assign(A.bag, d.bag); for (const k of ['seen', 'got', 'beat', 'leg']) A[k] = new Set(d[k] || []); A.leg = new Set([...A.leg].map(n => LEG0[n] || n)); const ok = b => { const s = SPECIES[b?.id]; if (!s || !(b.lv > 0)) return false; const n = movesOf(s, b.lv).length; if (!Array.isArray(b.pp) || b.pp.length !== n) b.pp = movesOf(s, b.lv).map(m => m.pp); b.pv = Math.min(b.pv, stats(b).pv); return true; }; A.team = (d.team || []).filter(ok).slice(0, 6); A.box = (d.box || []).filter(ok); }
 export const dumpA = () => ({team: A.team, box: A.box, seen: [...A.seen], got: [...A.got], beat: [...A.beat], leg: [...A.leg], bag: A.bag, money: A.money, q: A.q, cnt: A.cnt, home: A.home});
 export const bump = (k, s) => { for (const n of [k, ...s.types.map(t => k + ':' + t)]) A.cnt[n] = (A.cnt[n] || 0) + 1; };
 export const alive = () => A.team.filter(b => b.pv > 0);

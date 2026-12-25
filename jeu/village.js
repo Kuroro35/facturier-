@@ -1,6 +1,7 @@
 // Maisons à colombages, puits, étal, lanternes et barrières. Tout est fusionné par matière.
 import * as T from 'three';
-import {patch, hash, hAt} from './shared.js';
+import {patch, hash, hAt, NORM} from './shared.js';
+const trail = (x, z) => 1 - 2 * NORM[(((z / 4096 + .5) * 2048 | 0) * 2048 + ((x / 4096 + .5) * 2048 | 0)) * 4 + 2] / 255 > .2;
 let M; const mats = tex => M ||= {
   plaster: patch(new T.MeshStandardMaterial({color: 0xffffff, vertexColors: true, roughness: .95, normalMap: tex.wall_n, normalScale: new T.Vector2(.25, .25)}), {f: 'diffuseColor.rgb*=.74+.42*textureLod(uNoise,vec2(vW.x+vW.z,vW.y*1.6)*.045,0.).g; diffuseColor.rgb*=.8+.2*smoothstep(.2,1.6,vW.y-hAt(vW.xz));'}),
   timber: patch(new T.MeshStandardMaterial({map: tex.bark_oak, normalMap: tex.bark_oak_n, color: 0x7a6452, roughness: .95})),
@@ -13,8 +14,10 @@ const PLAN = [[-1, -21, 0, 2], [-15, -18, 0, 1], [14, -18, 0, 1], [-22, -2, 1, 2
 const WALL = ['#efe6d2', '#e3cfa8', '#dcd6c8', '#e8c9a0'], ROOF = ['#8a3f28', '#59616a', '#7a4a2c', '#4f5a50'], SHUT = ['#3c6478', '#7a2f28', '#4a6a40', '#6a5a80'];
 export function buildVillage({v, i: vi, y, scene, add, place, box, cyl, stoneAt, wood, log, stone, rock, glow, iron, tex, solids, boxes}) {
   const m = mats(tex), B = {plaster: [], timber: [], roof: [], cloth: [], wood: [], stone: [], glow: [], iron: [], rock: []}, lamps = [];
+  // place une maison au plus près de l'endroit prévu, hors des chemins et des autres maisons
+  const clear = (x, z, ex, ez) => { let best = [x, z], bs = 1e9; for (let i = -16; i <= 16; i++) for (let j = -16; j <= 16; j++) { const a = x + i, b = z + j, q = Math.hypot(i, j), R = Math.hypot(a - v.x, b - v.z); if (q >= bs || R > 33 || R < 17 && q || Math.hypot(a - v.x - 8.5, b - v.z + 9) < 8 && q) continue; let c = q; for (let u = -ex; u <= ex; u += 1) for (let t = -ez; t <= ez; t += 1) if (trail(a + u, b + t)) c += 3; for (const o of boxes) if (a + ex + 1 > o.x0 && a - ex - 1 < o.x1 && b + ez + 1 > o.z0 && b - ez - 1 < o.z1) c += 500; if (c < bs) { bs = c; best = [a, b]; } } return best; };
   PLAN.forEach(([dx, dz, rot, fl], hi) => {
-    const r = k => hash(vi * 50 + hi, k), w = 6.2 + r(1) * 2.2, d = 5.4 + r(2) * 1, h = fl > 1 ? 5.1 : 2.75, hx = v.x + dx + (r(3) - .5) * 1.6, hz = v.z + dz + (r(4) - .5) * 1.4, X = new T.Matrix4().makeRotationY(rot * Math.PI / 2).setPosition(hx, y, hz), put = (k, g) => { g.applyMatrix4(X); B[k].push(g); return g; }, wall = WALL[(vi + hi) % 4], rc = ROOF[vi], b0 = .35;
+    const r = k => hash(vi * 50 + hi, k), w = 6.2 + r(1) * 2.2, d = 5.4 + r(2) * 1, h = fl > 1 ? 5.1 : 2.75, [hx, hz] = clear(v.x + dx + (r(3) - .5) * 1.6, v.z + dz + (r(4) - .5) * 1.4, (rot % 2 ? d : w) / 2 + .8, (rot % 2 ? w : d) / 2 + .8), X = new T.Matrix4().makeRotationY(rot * Math.PI / 2).setPosition(hx, y, hz), put = (k, g) => { g.applyMatrix4(X); B[k].push(g); return g; }, wall = WALL[(vi + hi) % 4], rc = ROOF[vi], b0 = .35;
     put('stone', place(box(w + .3, 1.8, d + .3), 0, b0 - .9, 0)); put('plaster', tint(place(box(w, h, d, .3), 0, b0 + h / 2, 0), wall));
     // pignons et toit
     const rise = d * .56, top = b0 + h, ov = .55, sl = Math.atan2(rise, d / 2), L = Math.hypot(rise, d / 2) + ov; for (const s of [-1, 1]) { const g = new T.BufferGeometry(), a = [s * w / 2, top, -d / 2], c = [s * w / 2, top, d / 2], e = [s * w / 2, top + rise, 0]; g.setAttribute('position', new T.Float32BufferAttribute(s > 0 ? [...c, ...a, ...e] : [...a, ...c, ...e], 3)); g.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 1.6, 0, .8, .9], 2)); g.computeVertexNormals(); put('plaster', tint(g, wall));

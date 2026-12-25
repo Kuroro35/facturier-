@@ -98,3 +98,4 @@ h3{font:400 23px/1.15 Marcellus,Georgia,serif;margin:0}button:disabled{opacity:.
 @media(pointer:coarse) and (max-height:520px){#prompt{bottom:calc(20px + var(--sb))}#fly{bottom:calc(74px + var(--sb))}#toast{top:34%}}
 @media(max-width:380px){#tabs{gap:4px}#tabs button{padding:0 7px;font-size:14px}}
 #bkclose{flex:none;height:46px}
+.pick button b{font-size:13px;letter-spacing:-.01em;overflow-wrap:anywhere}

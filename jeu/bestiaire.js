@@ -1,4 +1,4 @@
-// Données des bêtes : types, affinités, attaques, espèces. Toutes les créatures sont originales.
+// Données des bêtes : types, affinités, attaques, espèces. Les cinquante-six lignées viennent des mythologies du monde ; leurs formes et leurs noms sont propres au jeu.
 import {hash} from './shared.js';
 const T = (name, c, strong, weak, moves, stat) => ({name, c, strong: strong.split(' '), weak: weak.split(' '), moves: moves.split(','), stat});
 // force : inflige le double ; faiblesse : inflige la moitié. stat : [nom, effet]
@@ -20,68 +20,68 @@ export const TYPES = {
 };
 export const affinity = (atk, defs) => atk ? defs.reduce((m, d) => m * (TYPES[atk].strong.includes(d) ? 2 : TYPES[atk].weak.includes(d) ? .5 : 1), 1) : 1;
 
-// noms | types | corps | habitat (p prairie, f forêt, r rivage, m montagne, n neige, * nuit) | couleurs (corps, ventre, accent) | rareté 1 à 3
-const RAW = `Tisonnet,Brandelin,Brasegrif|feu|felin|p|#c8562a #f3d2a0 #ff9b2e|3
-Ondelot,Marégon,Abyssaure|eau|serpent|r|#2f7fb8 #d6ecec #59d3e8|3
-Ramelin,Sylvecorne,Chênerf|plante|cerf|f|#8a6a44 #dcc79a #6db84a|3
-Voltichou,Foudrelis,Tonnerion|tonnerre|lievre|p|#e0b93a #fff1c4 #4a4038|1
-Piafouet,Bourrasquin,Cyclonaile|vol vent|oiseau|p|#6f95b8 #f0ece0 #e8a03c|1
-Feufolin,Lanternâme,Spectrelune|spectre|spectre|*|#6a56a8 #c5b4f0 #9dffd8|1
-Galetin,Rocaillon,Monolours|roche|ours|m|#83776a #b9ab98 #5f8a4c|1
-Givrelin,Givrelis,Blizzarque|glace|lievre|n|#b8dcea #ffffff #5fb4e0|1
-Mucelin,Toxigrin,Venimarais|poison|grenouille|r|#7a4a94 #d0e07a #b6f03c|1
-Ferrailin,Cuirassin,Forgeroc|metal|insecte|m|#7f8a96 #c0c8d0 #d8742e|2
-Lucelin,Aurelin,Solarion|lumiere|cerf|p|#e8d49a #fffaf0 #ffd35a|3
-Ombrelin,Nocturin,Ténébrok|ombre|felin|*|#35304a #6a6088 #e0466a|1
-Songelin,Rêvasse,Oniromage|esprit|meduse|*|#d880b0 #ffe0f0 #8ad0ff|2
-Moussaillon,Algorin,Kelpandre|eau plante|serpent|r|#3f8a62 #cfe0a4 #e0b050|1
-Plumeau,Rémigeon,Stratorapace|vol|oiseau|f|#8a6248 #eadcc4 #d8a030|1
-Zéphirin,Alizéon,Tramontor|vent|dragon|m|#7ac4b0 #e8fff4 #f0c860|3
-Cendrillou,Scorivor,Scoriadon|feu roche|golem|m|#4a3c3a #6a5248 #ff6420|2
-Étincelet,Orageon,Foudraptor|tonnerre|raptor|p|#3f6aa0 #f0e8c0 #ffe040|2
-Brumelot,Voilâme,Suairion|spectre vent|spectre|*|#a8b8c0 #eef4f4 #5ac8c0|2
-Gravelet,Tortuffe,Tortémont|roche plante|tortue|f|#7f7458 #c4b48a #5fa040|1
-Glaçonnet,Stalagrin,Banquisaure|glace eau|tortue|n|#7fb6d4 #e8f8ff #c8f4ff|2
-Champignou,Sporelle,Amanitor|plante poison|champi|f|#e8d8bc #fff4dc #c83c34|1
-Cliquetin,Rouagile,Engrenaigle|metal vol|oiseau|m|#8c97a4 #d8dee4 #d0a040|2
-Luciolin,Phosphène,Aurorée|lumiere|papillon|*|#e0c060 #fff4c8 #7ff0c0|1
-Chuchotin,Murmurin,Hurlenuit|ombre vol|chauve|*|#4a3a52 #8a6a80 #ffb040|1
-Médusine,Filamente,Abyssoie|eau esprit|meduse|r|#5a8ad0 #d0e4ff #ff9ad0|2
-Truitelle,Nageclair,Léviathon|eau|poisson|r|#4a8aa0 #f0e4d0 #ff8a50|1
-Carapince,Pincerok,Crustaroc|eau roche|crabe|r|#c0503c #f0c8a0 #704838|1
-Buissonnard,Roncevif,Épinarque|plante|herisson|f|#6a5a40 #c8b088 #7ab040|1
-Pollenin,Bourdonel,Ruchereine|plante vol|guepe|p|#e0a828 #3a3028 #f4e0a0|1
-Grelottin,Neigeron,Yétigre|glace|singe|n|#dce8f0 #a8c0d4 #4a90c8|2
-Tempétard,Grondard,Ouragronde|tonnerre eau|grenouille|r|#2f6a9a #e0e8d0 #ffd840|2
-Fumeron,Suiebraise,Volcandre|feu ombre|dragon|m|#40343c #8a4a3a #ff5a28|3
-Sablotin,Dunard,Siroccobra|vent roche|serpent|r|#d0ac74 #f4e4c0 #b05c30|1
-Cristallin,Géodine,Prismaure|roche lumiere|raptor|m|#7a6a94 #d8c8e8 #c8a0ff|2
-Duvetin,Nuageon,Cumulion|vent vol|mouton|p|#f0f0ec #c8b8a8 #a0c8e8|1
-Crépitin,Statikat,Voltigre|tonnerre|felin|p|#e8c040 #fff8e0 #2c2c38|2
-Vipérine,Crochevenin,Basilombre|poison ombre|serpent|f|#4a4a3a #a8b060 #c040a0|1
-Totemin,Totemasque,Ancestrel|esprit roche|golem|f|#9a7050 #c8a878 #40c0b0|2
-Goupillon,Goupyre,Goupilastre|feu esprit|loup|f|#d0683a #fff0dc #ff8ac0|2
-Ratelame,Lamelier,Sabrisson|metal|herisson|m|#6a7078 #b0b8c0 #d8e4f0|1
-Bourgeonel,Floréalin,Rosalys|plante lumiere|papillon|p|#a0c868 #f4ffe0 #ff9ab8|1
-Corbaillon,Corbrume,Corbâme|spectre vol|oiseau|*|#2c2a38 #58546c #b090ff|1
-Boursoufle,Miasmon,Pestilard|poison|limace|f|#94609c #d0a0d0 #c8e850|1
-Flocâme,Givrombre,Hivernelle|glace spectre|spectre|n|#90b8d8 #f0faff #5078e0|2
-Scarabois,Scarécorce,Scarachêne|plante metal|insecte|f|#5a4630 #94784c #70b050|1
-Mouflin,Mouflord,Mouflonroi|roche glace|cerf|n|#a89880 #e8e0d0 #70c0e0|1
-Écholin,Sonarin,Harmonyx|esprit vent|papillon|p|#8a80d0 #e0dcff #ffd080|2
-Loupiot,Loupénombre,Lycanuit|ombre spectre|loup|*|#4c4c5c #9898a8 #70ffe0|2
-Axolin,Axoflamme,Axolave|feu eau|lezard|r|#e08878 #ffe0d0 #ff5838|2
-Fulgurin,Aiguillonde,Dardéclair|tonnerre poison|guepe|p|#5a48a0 #c8b8f0 #ffe838|2
-Dracelin,Drakéole,Dracastre|vol esprit|dragon|m|#5868b8 #d8dcf8 #ffb0e0|3
-Aubelion|feu lumiere|felin|L|#f0c070 #fffbe8 #ff8030|4
-Océanthe|eau esprit|serpent|L|#3068c0 #d0f0ff #ff90d0|4
-Fulgurâne|tonnerre metal|cerf|L|#606878 #d0d8e0 #ffe030|4
-Zénithal|vent vol|dragon|L|#e8f0f0 #80c8d8 #ffc850|4`;
+// noms | types | modèle | habitat (p prairie, f forêt, r rivage, m montagne, n neige, * nuit) | couleurs (corps, ventre, accent, autre) | rareté 1 à 3 | origine | légende
+const RAW = `Phénicel,Flambaile,Phénixor|feu|phenix|p|#e8502a #ffc24a #ffe27a|3|Grèce et Égypte|Il renaît de ses cendres tous les cinq cents ans. Le nid sent la cannelle.
+Hydrelin,Duhydre,Hydralerne|eau|hydre|r|#2f86a8 #e2ecc8 #7a5ad8|3|Grèce|Une tête tombe, deux repoussent. Elles se disputent beaucoup.
+Licornelle,Licorève,Alicorne|plante|licorne|f|#f2f4e6 #ffffff #58b048|3|Europe médiévale|Là où elle pose le sabot, l'eau redevient claire et les fleurs reviennent.
+Raijulet,Raijuvolt,Raijufoudre|tonnerre|raiju|p|#3c62c8 #e4eeff #ffd83a|1|Japon|Il tombe avec la foudre et dort, dit-on, dans le nombril des enfants.
+Griffonnet,Griffelin,Griffonroi|vol vent|griffon|p|#c08640 #f6ecd8 #6a4a30|1|Perse et Grèce|Moitié aigle, moitié lion. Il garde l'or des montagnes et n'en dépense rien.
+Pleurette,Banshelle,Banshereine|spectre|banshee|*|#5c4ca4 #a4f4e2 #eef2ff|1|Irlande|Son chant prévient les familles. On la craint, elle ne veut qu'aider.
+Argilou,Golémin,Golémoth|roche|golem|m|#8f8678 #c0b29a #50ecd0|1|Prague|Un mot gravé dans l'argile suffit à l'éveiller. Il obéit au pied de la lettre.
+Yétinou,Yétichon,Yétigral|glace|yeti|n|#dfeaf6 #ffffff #6c8cc4|1|Himalaya|On ne trouve de lui que des traces. Il efface celles des voyageurs perdus.
+Basilou,Basilard,Basilicroi|poison|basilic|r|#7040a0 #dce48c #a4e034|1|Europe antique|Le roi des serpents. Son regard fige ; une belette suffit à le faire fuir.
+Talounet,Talosier,Talossal|metal|talos|m|#c08440 #8a5428 #cc3a34|2|Crète|Géant de bronze forgé par un dieu. Il fait le tour de l'île trois fois par jour.
+Qilinou,Qilune,Qilumière|lumiere|qilin|p|#f2dc94 #fff8e2 #3cb4a4|3|Chine|Il marche sans plier un brin d'herbe et apparaît quand naît un sage.
+Cerbinou,Bicerbe,Cerbéros|ombre|cerbere|*|#322c3e #7a6688 #d03a50|1|Grèce|Gardien des Enfers. Une tête dort toujours, mais jamais la même.
+Bakinou,Bakurêve,Bakulune|esprit|baku|*|#50509a #ece0f6 #f08ccc|2|Japon|Il mange les cauchemars. Appelle-le trois fois au réveil, pas plus.
+Kelpinou,Kelpalgue,Kelpabysse|eau plante|kelpie|r|#2c7464 #90d0a8 #38a85c|1|Écosse|Cheval des lochs. Qui monte sur son dos rentre mouillé, ou ne rentre pas.
+Rokiot,Rokaile,Rokaigle|vol|roc|f|#7e4a2e #f4e6c8 #dc9c3c|1|Arabie|L'oiseau de Sindbad. Adulte, il soulève des éléphants pour jouer.
+Ryunet,Ryuzéphyr,Ryutempête|vent|ryu|m|#30a68c #f6f0cc #f4faf6|3|Japon et Chine|Dragon sans ailes : il nage dans le vent et ramène la pluie.
+Cyclopin,Cyclobraise,Cyclopyre|feu roche|cyclope|m|#bc6248 #e6a684 #ff7a30|2|Grèce|Forgeron sous le volcan. Un seul œil, mais rien ne lui échappe.
+Tonnerelle,Tonnaile,Tonnerroi|tonnerre|tonnerre|p|#2c3e84 #f4eedc #6496ec|2|Amérique du Nord|L'oiseau-tonnerre. Un battement fait l'orage, un clin d'œil fait l'éclair.
+Djinnet,Djinnuée,Djinnarque|spectre vent|djinn|*|#4c94d0 #dcf6ff #cc4870|2|Arabie|Né d'un feu sans fumée. Il exauce les vœux, à sa manière.
+Bixinet,Bixiroc,Bixilith|roche plante|bixi|f|#7ea25e #e0d09e #5a9c40|1|Chine|La tortue-dragon qui porte les stèles, et parfois un jardin entier.
+Hippocampin,Hippogivre,Hippolaire|glace eau|hippocampe|n|#62b2e6 #f2faff #4674dc|2|Grèce|Attelé au char du dieu des mers. L'eau gèle sous ses nageoires.
+Mandrinette,Mandragrin,Mandragorgne|plante poison|mandragore|f|#cc9c6a #ecd0a4 #cc58d4|1|Europe médiévale|Racine à visage humain. Ne la tire jamais du sol sans te boucher les oreilles.
+Stymphalin,Stymphacier,Stymphalame|metal vol|stymphale|m|#8c94a0 #b46c34 #dce4ec|2|Grèce|Bec et plumes de bronze. Il fallut des cymbales pour le déloger du lac.
+Féelin,Féelune,Féereine|lumiere|fee|*|#fff0a8 #ffe9a0 #ff92cc #ffc860|1|Celtes|Elle danse en rond la nuit. N'accepte pas son goûter.
+Gargouillon,Gargouaile,Gargantombre|ombre vol|gargouille|*|#6c6a88 #a4a2b4 #c85a70|1|France|Pierre le jour, ombre la nuit. Celle de Rouen crachait l'eau de la Seine.
+Sirénelle,Sirénade,Sirénarque|eau esprit|sirene|r|#34acb8 #c8f0ec #ff86ae #7440c4|2|Grèce et mers du Nord|Son chant fait oublier le port. Elle collectionne les peignes.
+Krakounet,Krakorail,Krakolosse|eau|kraken|r|#ac3a4c #f8d0b8 #f48e4a|1|Norvège|Les marins le prenaient pour une île. Il attendait qu'ils accostent.
+Karkinet,Karkipince,Karkirok|eau roche|karkinos|r|#d8523a #f8d8b0 #8c3030|1|Grèce|Le crabe qui pinça Héraclès. Depuis, il a sa constellation.
+Leshyot,Leshybois,Leshancien|plante|leshy|f|#6e4c34 #ceb084 #5c8c34|1|Pays slaves|Maître de la forêt, grand comme un arbre ou petit comme l'herbe.
+Dryadine,Dryadaile,Dryadélia|plante vol|dryade|p|#74b848 #ccec7e #f27cac|1|Grèce|Chaque chêne a la sienne. Prends soin de l'un, tu connaîtras l'autre.
+Fenrinou,Fenrigel,Fenrihiver|glace|fenrir|n|#8aa2c0 #f4f9ff #3c4e70|2|Pays nordiques|Le loup que nulle chaîne ne retient. Il annonce le plus long des hivers.
+Kappinet,Kappaverse,Kapporage|tonnerre eau|kappa|r|#3a9c7a #ece8b6 #2c7a68|2|Japon|Incline-toi : poli, il te rendra ton salut et videra l'eau de sa tête.
+Fafnirot,Fafnombre,Fafnirage|feu ombre|fafnir|m|#40303e #cc6e3c #ff5a24|3|Pays nordiques|Un prince devenu dragon à force d'aimer son trésor.
+Sphinxou,Sphinxelle,Sphinxarque|vent roche|sphinx|r|#dcae64 #f2cca0 #2c5aa8|1|Égypte|Il pose des énigmes. La bonne réponse le vexe un peu.
+Minotorin,Minotauroc,Minotaurore|roche lumiere|minotaure|m|#8e5c3e #dcb08a #ffd860|2|Crète|Il connaît le labyrinthe par cœur et cherche surtout de la compagnie.
+Pégasin,Pégalop,Pégazur|vent vol|pegase|p|#faf8f4 #ece0d8 #84c2f4|1|Grèce|Une source jaillit où son sabot frappe. Les poètes viennent y boire.
+Nuélin,Nuéclair,Nuétonne|tonnerre|nue|p|#e6a440 #fff2d6 #c87428|2|Japon|Visage de singe, pattes de tigre, queue de serpent. Une nuée noire le suit.
+Gorgonette,Gorgonelle,Gorgonyx|poison ombre|gorgone|f|#4c9a4a #dce48e #9438b0 #aed096|1|Grèce|Ses cheveux sifflent quand elle rit. Regarde-la plutôt dans un miroir.
+Anubinou,Anubion,Anubiroi|esprit roche|anubis|f|#302e42 #90705a #54e0d0|2|Égypte|Il pèse les cœurs contre une plume et n'a jamais triché.
+Kitsunet,Kitsufeu,Kitsuneuf|feu esprit|kitsune|f|#ec763a #fff6e8 #d84474|2|Japon|Une queue de plus par siècle. À neuf, il voit et entend tout.
+Némélin,Néméfer,Néméroi|metal|nemee|m|#dcbc7c #f8e8c6 #a4b4c8|1|Grèce|Le lion à la peau que rien ne perce. Héraclès dut s'y prendre à mains nues.
+Satyrin,Satyflûte,Satysylve|plante lumiere|satyre|p|#6cb048 #daf27e #7c5236|1|Grèce|Il joue, la forêt danse. Les troupeaux paniquent : le mot vient de lui.
+Harpinette,Harpivol,Harpireine|spectre vol|harpie|*|#5c4c94 #cebeec #86f2e2 #3c2c5c|1|Grèce|Fille de l'ouragan. Elle vole les repas mais laisse les desserts.
+Manticorin,Manticroc,Mantivenin|poison|manticore|f|#c05e3e #f4c696 #802c3e|1|Perse|Corps de lion, trois rangées de dents et une queue de scorpion.
+Yukinelle,Yukineige,Yukivernale|glace spectre|yuki|n|#c4daf6 #ecf6ff #6484e4 #28304c|2|Japon|La dame des neiges. Elle épargne qui tient sa promesse.
+Khéprin,Khépridor,Khéprisol|plante metal|khepri|f|#2c8c5c #6a5030 #54d4a4|1|Égypte|Le scarabée qui pousse le soleil au matin, comme une grosse boule.
+Capricornet,Capriglace,Capricéleste|roche glace|capricorne|n|#beb6aa #f8f4ec #549acc|1|Babylone|Chèvre devant, poisson derrière : il gravit les pics et les cascades.
+Simurin,Simurplume,Simurgal|esprit vent|simurgh|p|#b058cc #54c8dc #ffb44c|2|Perse|Si vieux qu'il a vu trois fois la fin du monde. Il sait toutes les langues.
+Garounet,Garounuit,Garoulune|ombre spectre|garou|*|#4c4c66 #b0b0c8 #66ffe0|2|France|Homme le jour, loup sous la lune. Il s'excuse le lendemain.
+Salamandrin,Salabraise,Salamagma|feu eau|salamandre|r|#f28468 #ffe4cc #ffcc3c|2|Europe médiévale|Elle vit dans les flammes et les éteint d'un frisson.
+Taraskin,Taraskard,Taraskorage|tonnerre poison|tarasque|p|#5c803e #dccc8c #f2e4b6|2|Provence|Six pattes, une carapace, un dard. Une chanson douce l'a apprivoisée.
+Quetzalin,Quetzaile,Quetzalciel|vol esprit|quetzal|m|#2caa80 #faeca6 #e23e5a|3|Mexique|Le serpent à plumes. Il a donné le maïs et le calendrier.
+Horakhty|feu lumiere|horakhty|L|#f4e8d4 #fff8ec #e8703a|4|Égypte|Le faucon de l'horizon. Il porte le soleil sur sa tête, et le jour suit.
+Léviathan|eau esprit|leviathan|L|#2050a8 #ccf0ff #2cc8e4|4|Proche-Orient|Quand il se retourne au fond, la mer entière change de marée.
+Sleipnir|tonnerre metal|sleipnir|L|#5c687e #ccd4e0 #323c50|4|Pays nordiques|Huit jambes. Il galope sur la terre, sur l'eau et dans le ciel.
+Tiamat|vent vol|tiamat|L|#ecf4f8 #cce4ec #ffc850 #4a9ad8|4|Babylone|La mère des dragons. Le ciel et la terre sont faits d'elle.`;
 export const SPECIES = []; export const FAMILIES = [];
-const LV = [1, 14, 28], SZ = {felin: 1, serpent: 1, cerf: 1.25, lievre: .8, oiseau: .85, spectre: 1.05, ours: 1.15, grenouille: .75, insecte: .75, meduse: 1.05, dragon: 1.25, golem: 1.25, raptor: 1.15, tortue: .85, champi: .95, papillon: .85, chauve: .85, poisson: .85, crabe: .7, herisson: .7, guepe: .8, singe: 1.15, mouton: .95, loup: 1.1, limace: .8, lezard: .8};
-RAW.split('\n').forEach((l, f) => { const [n, t, plan, hab, c, r] = l.split('|'), names = n.split(','), fam = []; names.forEach((name, i) => { const st = names.length === 1 ? 2 : i, id = SPECIES.length, legend = hab === 'L';
+const LV = [1, 14, 28], SZ = {phenix: 1, hydre: 1.1, licorne: 1.1, griffon: 1.1, golem: 1.15, yeti: 1.1, basilic: .95, talos: 1.1, cerbere: 1.05, baku: 1.05, roc: 1.1, ryu: 1.1, cyclope: 1.2, bixi: 1.05, kelpie: 1.05, mandragore: .85, fee: .75, kraken: 1.05, karkinos: .95, leshy: 1.1, dryade: .85, kappa: .9, fafnir: 1.2, sphinx: 1.1, minotaure: 1.1, satyre: .95, khepri: .85, salamandre: .95, harpie: .95, fenrir: 1.1, quetzal: 1.1}, WING = new Set(['phenix', 'griffon', 'roc', 'tonnerre', 'stymphale', 'pegase', 'harpie', 'simurgh', 'fafnir']), DRAKE = new Set(['hydre', 'ryu', 'fafnir', 'quetzal', 'tiamat']);
+RAW.split('\n').forEach((l, f) => { const [n, t, plan, hab, c, r, from, myth] = l.split('|'), names = n.split(','), fam = []; names.forEach((name, i) => { const st = names.length === 1 ? 2 : i, id = SPECIES.length, legend = hab === 'L';
   const tot = legend ? 600 : [300, 405, 510][st] + (+r - 1) * 12, w = [0, 1, 2, 3].map(k => .75 + hash(f * 7 + 3, k + 11) * .6), sw = w.reduce((a, b) => a + b); const [pv, atk, def, vit] = w.map(v => Math.round(tot * v / sw * .72));
-  const s = {id, fam: f, name, types: t.split(' '), plan, hab, col: c.split(' '), rare: +r, stage: st, legend, size: SZ[plan] * (legend ? 2.4 : [.85, 1.25, 1.75][st]), base: {pv, atk, def, vit}, evo: i < names.length - 1 ? id + 1 : null, evoLv: LV[i + 1]}; SPECIES.push(s); fam.push(s); }); FAMILIES.push(fam); });
+  const s = {id, fam: f, name, types: t.split(' '), plan, hab, from, myth, flies: WING.has(plan), dragon: DRAKE.has(plan), col: c.split(' '), rare: +r, stage: st, legend, size: (SZ[plan] || 1) * (legend ? 1.9 : [.95, 1.3, 1.65][st]), base: {pv, atk, def, vit}, evo: i < names.length - 1 ? id + 1 : null, evoLv: LV[i + 1]}; SPECIES.push(s); fam.push(s); }); FAMILIES.push(fam); });
 
 const PW = [40, 60, 85, 115], PR = [100, 100, 92, 82], PP = [30, 18, 10, 5];
 const atk = (t, k) => ({name: TYPES[t].moves[k], type: t, pow: PW[k], acc: PR[k], pp: PP[k]}), stat = t => ({name: TYPES[t].stat[0], type: t, pow: 0, acc: 90, pp: 12, fx: TYPES[t].stat[1]});
