@@ -19,11 +19,14 @@ Fichiers : `shared.js` (relief et shaders communs), `sky.js`, `terrain.js` (sol 
 
 ## Les bêtes, les villages et les combats
 
-- `bestiaire.js` : 14 types et leurs affinités, attaques, 160 espèces inspirées des mythologies du monde (une ligne par lignée dans `RAW`, avec son origine et sa légende).
+- `lignees.js` : les 178 lignées de la planche (noms, types, titre, légende), dans son ordre.
+- `bestiaire.js` : 18 types et leurs affinités, attaques, 358 espèces tirées de `lignees.js`.
 - `regles.js` : règles du combat, expérience, évolution, chances de capture (sans affichage).
-- `creatures.js` : la forme de chaque lignée, à ses trois stades.
+- `planche.js` : les créatures. Chaque dessin de la planche (`assets/planche/`, `g` pour les adultes, `p` pour les petits) est cerné d'encre, gonflé en léger relief et animé.
+- `visage.js` : visage et chevelure des habitants.
+- `creatures.js`, `pantheon.js` : anciennes créatures en volume, que le jeu ne charge plus.
 - `sculpt.js` : l'outil qui fond les volumes, les plumes, les cornes et les yeux en un seul maillage.
-- `corps.js` : assemblage, habitants, rendu « peint », animation et portraits.
+- `corps.js` : corps des habitants, rendu et animation.
 - `combat.js` : duel au tour par tour, caméra, visée au bâton et capture.
 - `faune.js` : apparition des bêtes selon le lieu, le niveau et l'heure.
 - `habitants.js` : personnages, quêtes, objets, bêtes de légende (données et textes).

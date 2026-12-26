@@ -26,13 +26,15 @@ export const TYPES = {
 export const affinity = (atk, defs) => atk ? defs.reduce((m, d) => m * (TYPES[atk].strong.includes(d) ? 2 : TYPES[atk].weak.includes(d) ? .5 : 1), 1) : 1;
 
 export const SPECIES = []; export const FAMILIES = [];
-const HAB = {normal: 'pf', feu: 'pm', eau: 'r', plante: 'f', tonnerre: 'pm', glace: 'n', combat: 'pmfn', poison: 'rf', vol: 'pm', vent: 'mp', esprit: 'pf', roche: 'mn', spectre: '*', ombre: '*', metal: 'mn', fee: 'fp', dragon: 'm', lumiere: 'p'}, SZ = {F: 1, R: 1, K: 1.2, Q: 1.12, H: 1.12, C: 1.05, S: 1.1, O: 1.1, A: 1.25, M: 1.05}, SZ0 = {horakhty: .95, sleipnir: 1.15, minotaure: 1.1, satyre: .95, kappa: .9, quetzal: 1.1, ryu: 1.1, cerbere: 1.05, fenrir: 1.1, griffon: 1.1, sphinx: 1.1}, BIRD = new Set(['phenix', 'griffon']);
+const HAB = {normal: 'pf', feu: 'pm', eau: 'r', plante: 'f', tonnerre: 'pm', glace: 'n', combat: 'pmfn', poison: 'rf', vol: 'pm', vent: 'mp', esprit: 'pf', roche: 'mn', spectre: '*', ombre: '*', metal: 'mn', fee: 'fp', dragon: 'm', lumiere: 'p'};
+// carrures hors norme, par numéro de planche
+const BULK = {20: 1.2, 22: 1.2, 23: 1.35, 36: 1.15, 71: 1.15, 80: 1.25, 112: 1.25, 117: 1.1, 127: 1.12, 133: 1.12, 175: 1.12}, WINGED = new Set([14, 43, 106, 109, 161, 163, 164, 165]); let no = 0;
 let from = '';
 for (const l of RAW.split('\n')) { if (l[0] === '#') { from = l.slice(2); continue; }
-  const [n, t, col, r, small, big, hab, title, myth] = l.split('|'), f = FAMILIES.length, names = n.split(','), types = t.split(' '), fam = [], N = names.length, H = HAB[types[0]], legend = +r > 3;
-  names.forEach((name, i) => { const id = SPECIES.length, last = i === N - 1, st = N > 2 ? i : i * 2, line = i ? big : small, own = line[0] === '=' ? line.slice(1) : null, grown = legend && last;
+  const [n, t, r, hab, title, myth] = l.split('|'), f = FAMILIES.length, names = n.split(','), types = t.split(' '), fam = [], N = names.length, H = HAB[types[0]], legend = +r > 3; do no++; while (no === 33 || no === 80); const nos = [no, no, no === 21 ? 33 : 80];
+  names.forEach((name, i) => { const id = SPECIES.length, last = i === N - 1, st = N > 2 ? i : i * 2, num = nos[i], grown = legend && last;
     const tot = grown ? 600 : legend ? 350 : (N > 2 ? [300, 410, 525] : [318, 0, 495])[st] + (+r - 1) * 12, w = [0, 1, 2, 3].map(k => .75 + hash(f * 7 + 3, k + 11) * .6), sw = w.reduce((a, b) => a + b), [pv, atk, def, vit] = w.map(v => Math.round(tot * v / sw * .72));
-    const s = {id, fam: f, name, types, line, own, hab: legend ? grown ? 'L' : '*' : hab || H[hash(f, 5) * H.length | 0], from, title, myth, flies: own ? BIRD.has(own) : /^[oO]/.test(line), dragon: types.includes('dragon'), col: col.split(' ').map(c => '#' + c), rare: Math.min(3, +r), rarest: legend, stage: st, legend: grown, size: (own ? SZ0[own] || 1 : i ? SZ[big[0]] || 1 : 1) * (grown ? 1.9 : [.95, 1.3, 1.65][st]), base: {pv, atk, def, vit}, evo: last ? null : id + 1, evoLv: legend ? 36 : N > 2 ? [16, 32][i] : 16 + (hash(f, 21) * 9 | 0)};
+    const s = {id, fam: f, name, types, no: num, baby: !i, hab: legend ? grown ? 'L' : '*' : hab || H[hash(f, 5) * H.length | 0], from, title, myth, flies: types.includes('vol') || WINGED.has(num), dragon: types.includes('dragon'), rare: Math.min(3, +r), rarest: legend, stage: st, legend: grown, size: (BULK[num] || 1) * (.94 + hash(f, 31) * .12) * (grown ? 1.9 : [.95, 1.4, 1.65][st]), base: {pv, atk, def, vit}, evo: last ? null : id + 1, evoLv: legend ? 36 : N > 2 ? [16, 32][i] : 16 + (hash(f, 21) * 9 | 0)};
     SPECIES.push(s); fam.push(id); }); FAMILIES.push(fam.map(i => SPECIES[i])); }
 
 const PW = [40, 60, 85, 115], PR = [100, 100, 92, 82], PP = [30, 18, 10, 5];

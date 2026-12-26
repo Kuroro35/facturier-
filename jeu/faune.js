@@ -1,7 +1,7 @@
 // Bêtes sauvages : apparition selon le lieu, le niveau et l'heure, puis petite vie autour du joueur.
 import {hAt, nAt, forestAt, LAKE, hash, VILLAGES} from './shared.js';
 import {FAMILIES, SPECIES, makeBeast, wildStage} from './bestiaire.js';
-import {Being, beastSoon} from './corps.js';
+import {Cut, beastSoon} from './planche.js';
 import {A, alive} from './etat.js';
 import {SITES} from './places.js';
 import {groundAt} from './combat.js';
@@ -12,7 +12,7 @@ export function pickBeast(x, z, night) { const b = biome(x, z), cell = Math.floo
 export function makeFaune(X) {
   const {G, pl, scene, sky, det, places, plants} = X, W = [], max = [5, 7, 9][X.qi]; let wait = .5, busy = false;
   const free = (x, z) => { for (const o of plants.cells.get(plants.key(x, z)) || []) if (o.r && Math.hypot(o.x - x, o.z - z) < o.r + .7) return false; for (const b of places.boxes) if (x > b.x0 - 1 && x < b.x1 + 1 && z > b.z0 - 1 && z < b.z1 + 1) return false; return !VILLAGES.some(v => Math.hypot(v.x - x, v.z - z) < 40); };
-  async function add(b, x, z, o = {}) { const m = await beastSoon(b.id, det), B = new Being(m, scene), w = {b, B, s: SPECIES[b.id], x, z, y: groundAt(x, z), yaw: Math.random() * 6.28, sp: 0, t: Math.random() * 3, st: 'idle', hx: x, hz: z, mood: o.fixed ? 'calm' : hash(b.lv * 7 + b.g[0], b.g[1]) < .2 && b.lv > 5 ? 'bold' : hash(b.g[2], b.g[3]) < .45 ? 'shy' : 'calm', fade: 1, ...o}; B.u.uFade.value = 1; B.set(x, w.y, z, w.yaw); W.push(w); return w; }
+  async function add(b, x, z, o = {}) { const m = await beastSoon(b.id), B = new Cut(m, scene), w = {b, B, s: SPECIES[b.id], x, z, y: groundAt(x, z), yaw: Math.random() * 6.28, sp: 0, t: Math.random() * 3, st: 'idle', hx: x, hz: z, mood: o.fixed ? 'calm' : hash(b.lv * 7 + b.g[0], b.g[1]) < .2 && b.lv > 5 ? 'bold' : hash(b.g[2], b.g[3]) < .45 ? 'shy' : 'calm', fade: 1, ...o}; B.u.uFade.value = 1; B.set(x, w.y, z, w.yaw); W.push(w); return w; }
   const drop = w => { const i = W.indexOf(w); if (i >= 0) W.splice(i, 1); if (!w.taken) w.B.dispose(); };
   async function spawn() { busy = true; for (let k = 0; k < 14; k++) { const a = -pl.yaw - Math.PI / 2 + (Math.random() - .5) * (k < 9 ? 1.9 : 6.28), r = 22 + Math.random() * 42, x = pl.x + Math.cos(a) * r, z = pl.z + Math.sin(a) * r; if (hAt(x, z) < -1.2 || nAt(x, z)[1] < .62 || !free(x, z)) continue; const b = pickBeast(x, z, sky.night > .5); await add(b, x, z); break; } busy = false; }
   // bêtes attendues à un endroit précis (légendes, quêtes)
